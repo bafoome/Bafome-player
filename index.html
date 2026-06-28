@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>BAFOME</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --card: #161616;
+    --border: #1e1e1e;
+    --crimson: #8B0000;
+    --crimson-bright: #cc0000;
+    --gray: #3a3a3a;
+    --gray-mid: #555555;
+    --gray-light: #888888;
+    --text: #e0e0e0;
+    --text-dim: #777777;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* ── SPLASH ── */
+  #splash {
+    position: fixed; inset: 0; z-index: 200;
+    background: radial-gradient(ellipse at 50% 0%, #2a000088 0%, var(--bg) 65%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 32px; text-align: center;
+  }
+  #splash h1 {
+    font-size: 40px; font-weight: 900; letter-spacing: .18em;
+    color: #fff; text-shadow: 0 0 28px var(--crimson);
+    margin: 16px 0 6px;
+  }
+  #splash p.tagline {
+    color: var(--gray-light); font-size: 11px; letter-spacing: .3em;
+    text-transform: uppercase; margin-bottom: 40px;
+  }
+  #splash .desc {
+    color: var(--text-dim); font-size: 14px; line-height: 1.6;
+    margin-bottom: 28px; max-width: 300px;
+  }
+  .btn-primary {
+    width: 100%; max-width: 300px;
+    background: var(--crimson); color: #fff;
+    border: none; border-radius: 10px;
+    padding: 14px 0; font-size: 15px; font-weight: 700;
+    cursor: pointer; letter-spacing: .05em;
+    box-shadow: 0 0 24px #8B000066;
+    transition: background .2s, box-shadow .2s;
+  }
+  .btn-primary:hover { background: var(--crimson-bright); }
+  .btn-ghost {
+    background: transparent; color: var(--crimson-bright);
+    border: 1px solid var(--crimson); border-radius: 10px;
+    padding: 12px 0; font-size: 14px; font-weight: 600;
+    cursor: pointer; width: 100%; max-width: 300px; margin-top: 10px;
+    transition: background .2s;
+  }
+  .btn-ghost:hover { background: #8B000022; }
+  #splash .error-msg {
+    color: var(--crimson-bright); font-size: 13px; margin-top: 12px;
+    max-width: 300px; display: none;
+  }
+
+  /* ── HEADER ── */
+  #header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 20px 10px;
+    background: linear-gradient(to bottom, #1a000033, transparent);
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+  .logo-group { display: flex; align-items: center; gap: 10px; }
+  .logo-group span {
+    font-weight: 900; font-size: 22px; letter-spacing: .12em;
+    color: #fff; text-shadow: 0 0 16px var(--crimson);
+  }
+  #avatar-btn {
+    background: none; border: 2px solid var(--crimson);
+    border-radius: 50%; width: 38px; height: 38px;
+    cursor: pointer; overflow: hidden;
+    box-shadow: 0 0 10px #8B000055;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0;
+  }
+  #avatar-btn img {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+  }
+
+  /* ── CONTENT ── */
+  #content {
+    flex: 1; overflow-y: auto; padding: 0 20px 10px;
+    padding-bottom: 160px;
+  }
+
+  /* ── TABS ── */
+  #tabs {
+    display: flex; border-top: 1px solid var(--border);
+    background: var(--surface);
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; z-index: 10;
+  }
+  .tab-btn {
+    flex: 1; background: none; border: none; cursor: pointer;
+    padding: 12px 0; color: var(--text-dim);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: color .2s; font-size: 10px; font-family: inherit;
+  }
+  .tab-btn.active { color: var(--crimson-bright); }
+  .tab-btn span.icon { font-size: 20px; }
+  .tab-btn span.label { font-weight: 400; }
+  .tab-btn.active span.label { font-weight: 700; }
+
+  /* ── NOW PLAYING ── */
+  #now-playing {
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 10px 20px 16px;
+    position: fixed; bottom: 57px; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; z-index: 9;
+    display: none;
+  }
+  #progress-bar-wrap {
+    height: 3px; background: var(--gray); border-radius: 4; margin-bottom: 12px;
+    cursor: pointer; border-radius: 4px;
+  }
+  #progress-bar-fill {
+    height: 100%; width: 0%; border-radius: 4px;
+    background: linear-gradient(to right, var(--crimson), var(--crimson-bright));
+    transition: width .3s;
+  }
+  .np-row { display: flex; align-items: center; gap: 12px; }
+  .np-art {
+    width: 46px; height: 46px; border-radius: 8px;
+    background: linear-gradient(135deg, #1a0000, #2d0000);
+    border: 1px solid #8B000044;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .np-info { flex: 1; min-width: 0; }
+  .np-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np-artist { color: var(--text-dim); font-size: 12px; }
+  .np-controls { display: flex; align-items: center; gap: 6px; }
+  .ctrl-btn {
+    background: none; border: none; color: var(--text);
+    cursor: pointer; font-size: 18px; width: 36px; height: 36px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    transition: color .2s;
+  }
+  #play-btn {
+    background: var(--crimson); width: 40px; height: 40px;
+    border-radius: 50%; font-size: 16px;
+    box-shadow: 0 0 12px #8B000088;
+  }
+  #play-btn:hover { background: var(--crimson-bright); }
+  .np-time { color: var(--text-dim); font-size: 11px; text-align: right; min-width: 36px; line-height: 1.5; }
+
+  /* ── TRACK ROW ── */
+  .track-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 10px; margin-bottom: 4px;
+    border: 1px solid transparent; cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .track-row:hover { background: #ffffff08; }
+  .track-row.active {
+    background: #8B000018; border-color: #8B000044;
+  }
+  .track-art {
+    width: 42px; height: 42px; border-radius: 8px; flex-shrink: 0;
+    background: linear-gradient(135deg, #1a0000, #2d0000);
+    border: 1px solid #3a3a3a44;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .track-art.active-art { border-color: #8B000044; }
+  .track-info { flex: 1; min-width: 0; }
+  .track-title {
+    font-weight: 500; font-size: 14px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    color: var(--text);
+  }
+  .track-title.active { font-weight: 700; color: var(--crimson-bright); }
+  .track-artist { color: var(--text-dim); font-size: 12px; }
+  .track-dur { color: var(--text-dim); font-size: 12px; }
+
+  /* ── HOME ── */
+  .welcome-block { margin-bottom: 24px; padding-top: 8px; }
+  .welcome-block h2 { font-size: 20px; font-weight: 800; margin-bottom: 2px; }
+  .welcome-block p { color: var(--text-dim); font-size: 13px; }
+  .featured-card {
+    background: linear-gradient(135deg, #2a0000 0%, #1a0000 100%);
+    border: 1px solid #8B000033; border-radius: 16px; padding: 20px;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 16px;
+  }
+  .featured-label {
+    font-size: 11px; color: var(--crimson-bright);
+    font-weight: 700; letter-spacing: .15em; margin-bottom: 4px;
+  }
+  .featured-title { font-weight: 800; font-size: 17px; }
+  .featured-artist { color: var(--text-dim); font-size: 13px; margin-bottom: 10px; }
+  .feat-play-btn {
+    background: var(--crimson); color: #fff;
+    border: none; border-radius: 20px; padding: 8px 20px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: background .2s;
+  }
+  .feat-play-btn:hover { background: var(--crimson-bright); }
+  .section-label {
+    font-size: 13px; font-weight: 700; letter-spacing: .08em;
+    color: var(--gray-light); margin-bottom: 12px; text-transform: uppercase;
+  }
+
+  /* ── SEARCH ── */
+  .search-input {
+    width: 100%; background: #0d0d0d;
+    border: 1px solid var(--gray); border-radius: 10px;
+    padding: 12px 16px; color: var(--text); font-size: 15px;
+    outline: none; margin-bottom: 16px; font-family: inherit;
+    transition: border-color .2s;
+  }
+  .search-input:focus { border-color: var(--crimson); }
+
+  /* ── LIBRARY ── */
+  .lib-card {
+    background: var(--card); border-radius: 12px; padding: 16px;
+    margin-bottom: 16px; border: 1px solid var(--border);
+  }
+  .lib-card h3 { font-weight: 700; margin-bottom: 4px; }
+  .lib-card p { color: var(--text-dim); font-size: 13px; }
+
+  /* ── PROFILE MODAL ── */
+  #profile-modal {
+    position: fixed; inset: 0; background: #000000cc;
+    z-index: 100; display: none;
+    align-items: center; justify-content: center;
+  }
+  #profile-modal.open { display: flex; }
+  .modal-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px; width: 300px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .avatar-wrap {
+    position: relative; margin-bottom: 16px;
+  }
+  .avatar-circle {
+    width: 90px; height: 90px; border-radius: 50%;
+    border: 3px solid var(--crimson);
+    overflow: hidden; background: var(--card);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 20px #8B000055;
+  }
+  .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar-edit-btn {
+    position: absolute; bottom: 0; right: 0;
+    background: var(--crimson); border: none;
+    border-radius: 50%; width: 28px; height: 28px;
+    cursor: pointer; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+  }
+  .modal-name { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .modal-email { color: var(--text-dim); font-size: 13px; margin-bottom: 24px; }
+  .modal-btn { width: 100%; margin-bottom: 8px; }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center; padding: 40px 20px;
+    color: var(--text-dim); font-size: 14px; line-height: 1.7;
+  }
+  .empty .icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* ── PERMISSION ERROR ── */
+  .perm-error {
+    background: #1a000044; border: 1px solid var(--crimson);
+    border-radius: 12px; padding: 16px; margin-bottom: 16px;
+    font-size: 13px; color: var(--text-dim); line-height: 1.6;
+  }
+  .perm-error strong { color: var(--crimson-bright); }
+</style>
+</head>
+<body>
+
+<!-- ══ SPLASH ══ -->
+<div id="splash">
+  <svg width="90" height="90" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"
+    style="filter:drop-shadow(0 0 14px #8B0000)">
+    <ellipse cx="50" cy="52" rx="28" ry="32" fill="#1a1a1a" stroke="#8B0000" stroke-width="1.5"/>
+    <path d="M28 32 Q10 8 18 2 Q22 18 30 26" fill="#2a0000" stroke="#8B0000" stroke-width="1.2"/>
+    <path d="M72 32 Q90 8 82 2 Q78 18 70 26" fill="#2a0000" stroke="#8B0000" stroke-width="1.2"/>
+    <polygon points="50,24 53.5,34.5 64,34.5 55.5,41 58.5,51.5 50,45 41.5,51.5 44.5,41 36,34.5 46.5,34.5"
+      fill="none" stroke="#8B0000" stroke-width="1.2" opacity="0.9"/>
+    <ellipse cx="40" cy="54" rx="5" ry="4" fill="#8B0000"/>
+    <ellipse cx="60" cy="54" rx="5" ry="4" fill="#8B0000"/>
+    <ellipse cx="40" cy="54" rx="2" ry="2.5" fill="#cc0000"/>
+    <ellipse cx="60" cy="54" rx="2" ry="2.5" fill="#cc0000"/>
+    <path d="M46 63 Q50 67 54 63" stroke="#555" stroke-width="1" fill="none"/>
+    <path d="M42 70 Q50 76 58 70" stroke="#8B0000" stroke-width="1.2" fill="none"/>
+    <path d="M44 78 Q50 86 56 78 Q52 90 50 92 Q48 90 44 78Z" fill="#1a1a1a" stroke="#333" stroke-width="0.8"/>
+    <ellipse cx="22" cy="50" rx="5" ry="8" fill="#1a1a1a" stroke="#8B0000" stroke-width="1"/>
+    <ellipse cx="78" cy="50" rx="5" ry="8" fill="#1a1a1a" stroke="#8B0000" stroke-width="1"/>
+  </svg>
+  <h1>BAFOME</h1>
+  <p class="tagline">Player</p>
+  <p class="desc">Para tocar suas músicas, precisamos de acesso aos arquivos de áudio do seu dispositivo.</p>
+  <button class="btn-primary" id="allow-btn" onclick="requestAccess()">🎵 Acessar músicas do dispositivo</button>
+  <button class="btn-ghost" id="manual-btn" onclick="manualLoad()" style="display:none">📂 Selecionar arquivos manualmente</button>
+  <p class="error-msg" id="splash-error"></p>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app" style="display:none; flex-direction:column; min-height:100vh;">
+
+  <!-- Header -->
+  <div id="header">
+    <div class="logo-group">
+      <svg width="28" height="28" viewBox="0 0 100 100" fill="none" style="filter:drop-shadow(0 0 8px #8B0000)">
+        <ellipse cx="50" cy="52" rx="28" ry="32" fill="#1a1a1a" stroke="#8B0000" stroke-width="1.5"/>
+        <path d="M28 32 Q10 8 18 2 Q22 18 30 26" fill="#2a0000" stroke="#8B0000" stroke-width="1.2"/>
+        <path d="M72 32 Q90 8 82 2 Q78 18 70 26" fill="#2a0000" stroke="#8B0000" stroke-width="1.2"/>
+        <polygon points="50,24 53.5,34.5 64,34.5 55.5,41 58.5,51.5 50,45 41.5,51.5 44.5,41 36,34.5 46.5,34.5"
+          fill="none" stroke="#8B0000" stroke-width="1.1"/>
+        <ellipse cx="40" cy="54" rx="4" ry="3.5" fill="#cc0000"/>
+        <ellipse cx="60" cy="54" rx="4" ry="3.5" fill="#cc0000"/>
+        <path d="M42 70 Q50 76 58 70" stroke="#8B0000" stroke-width="1.2" fill="none"/>
+      </svg>
+      <span>BAFOME</span>
+    </div>
+    <button id="avatar-btn" onclick="openProfile()">
+      <svg id="avatar-default" width="24" height="24" viewBox="0 0 100 100" fill="none">
+        <ellipse cx="50" cy="52" rx="28" ry="32" fill="#1a1a1a" stroke="#8B0000" stroke-width="2"/>
+        <ellipse cx="40" cy="54" rx="4" ry="3.5" fill="#cc0000"/>
+        <ellipse cx="60" cy="54" rx="4" ry="3.5" fill="#cc0000"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Content -->
+  <div id="content"></div>
+
+  <!-- Now Playing -->
+  <div id="now-playing">
+    <div id="progress-bar-wrap" onclick="seekTo(event)">
+      <div id="progress-bar-fill"></div>
+    </div>
+    <div class="np-row">
+      <div class="np-art">
+        <svg width="26" height="26" viewBox="0 0 100 100" fill="none">
+          <ellipse cx="50" cy="52" rx="28" ry="32" fill="#1a1a1a" stroke="#8B0000" stroke-width="1.5"/>
+          <ellipse cx="40" cy="54" rx="4" ry="3.5" fill="#cc0000"/>
+          <ellipse cx="60" cy="54" rx="4" ry="3.5" fill="#cc0000"/>
+        </svg>
+      </div>
+      <div class="np-info">
+        <div class="np-title" id="np-title">—</div>
+        <div class="np-artist" id="np-artist">—</div>
+      </div>
+      <div class="np-controls">
+        <button class="ctrl-btn" onclick="playPrev()">⏮</button>
+        <button class="ctrl-btn" id="play-btn" onclick="togglePlay()">▶</button>
+        <button class="ctrl-btn" onclick="playNext()">⏭</button>
+      </div>
+      <div class="np-time"><span id="np-cur">0:00</span><br><span id="np-dur">0:00</span></div>
+    </div>
+  </div>
+
+  <!-- Bottom Tabs -->
+  <div id="tabs">
+    <button class="tab-btn active" id="tab-home" onclick="setTab('home')">
+      <span class="icon">🏠</span><span class="label">Início</span>
+    </button>
+    <button class="tab-btn" id="tab-search" onclick="setTab('search')">
+      <span class="icon">🔍</span><span class="label">Buscar</span>
+    </button>
+    <button class="tab-btn" id="tab-library" onclick="setTab('library')">
+      <span class="icon">🎵</span><span class="label">Biblioteca</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══ PROFILE MODAL ══ -->
+<div id="profile-modal" onclick="closeProfile()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="avatar-wrap">
+      <div class="avatar-circle" id="modal-avatar-circle">
+        <svg width="54" height="54" viewBox="0 0 100 100" fill="none">
+          <ellipse cx="50" cy="52" rx="28" ry="32" fill="#1a1a1a" stroke="#8B0000" stroke-width="1.5"/>
+          <path d="M28 32 Q10 8 18 2 Q22 18 30 26" fill="#2a0000" stroke="#8B0000" stroke-width="1.2"/>
+          <path d="M72 32 Q90 8 82 2 Q78 18 70 26" fill="#2a0000" stroke="#8B0000" stroke-width="1.2"/>
+          <ellipse cx="40" cy="54" rx="5" ry="4" fill="#8B0000"/>
+          <ellipse cx="60" cy="54" rx="5" ry="4" fill="#8B0000"/>
+          <ellipse cx="40" cy="54" rx="2" ry="2.5" fill="#cc0000"/>
+          <ellipse cx="60" cy="54" rx="2" ry="2.5" fill="#cc0000"/>
+          <path d="M42 70 Q50 76 58 70" stroke="#8B0000" stroke-width="1.2" fill="none"/>
+          <path d="M44 78 Q50 86 56 78 Q52 90 50 92 Q48 90 44 78Z" fill="#1a1a1a" stroke="#333" stroke-width="0.8"/>
+        </svg>
+      </div>
+      <button class="avatar-edit-btn" onclick="document.getElementById('avatar-file').click()">✏</button>
+    </div>
+    <input type="file" id="avatar-file" accept="image/*" style="display:none" onchange="changeAvatar(event)">
+    <div class="modal-name" id="modal-name">Usuário</div>
+    <div class="modal-email" id="modal-email">Dispositivo local</div>
+    <button class="btn-primary modal-btn" onclick="document.getElementById('avatar-file').click()">Trocar foto de perfil</button>
+    <button class="btn-ghost modal-btn" onclick="addMoreFiles()">📂 Adicionar músicas</button>
+    <button style="margin-top:8px;background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:13px" onclick="closeProfile()">Fechar</button>
+  </div>
+</div>
+
+<input type="file" id="file-input" accept="audio/*" multiple style="display:none" onchange="loadFiles(event)">
+
+<audio id="audio-player"></audio>
+
+<script>
+  /* ══ STATE ══ */
+  let tracks = [];
+  let currentIdx = -1;
+  let isPlaying = false;
+  let currentTab = 'home';
+  let searchQuery = '';
+  let avatarUrl = null;
+  let progressInterval = null;
+
+  const audio = document.getElementById('audio-player');
+
+  /* ══ SPLASH / ACCESS ══ */
+  async function requestAccess() {
+    const btn = document.getElementById('allow-btn');
+    btn.textContent = 'Acessando...';
+    btn.disabled = true;
+
+    // Tenta File System Access API (Chrome Android moderno)
+    if (window.showOpenFilePicker) {
+      try {
+        const files = await window.showOpenFilePicker({
+          types: [{ description: 'Áudios', accept: { 'audio/*': ['.mp3','.m4a','.flac','.ogg','.wav','.aac','.opus','.wma'] } }],
+          multiple: true
+        });
+        const list = await Promise.all(files.map(f => f.getFile()));
+        processFiles(list);
+        return;
+      } catch(e) {
+        if (e.name === 'AbortError') { resetBtn(); return; }
+      }
+    }
+
+    // Fallback: input file
+    document.getElementById('manual-btn').style.display = 'block';
+    document.getElementById('file-input').click();
+    resetBtn();
+  }
+
+  function resetBtn() {
+    const btn = document.getElementById('allow-btn');
+    btn.textContent = '🎵 Acessar músicas do dispositivo';
+    btn.disabled = false;
+  }
+
+  function manualLoad() {
+    document.getElementById('file-input').click();
+  }
+
+  function loadFiles(e) {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+    processFiles(files);
+  }
+
+  function processFiles(files) {
+    const audioFiles = files.filter(f => f.type.startsWith('audio/') || /\.(mp3|m4a|flac|ogg|wav|aac|opus|wma)$/i.test(f.name));
+    if (!audioFiles.length) {
+      const err = document.getElementById('splash-error');
+      err.textContent = 'Nenhum arquivo de áudio encontrado. Tente selecionar manualmente.';
+      err.style.display = 'block';
+      document.getElementById('manual-btn').style.display = 'block';
+      return;
+    }
+
+    tracks = audioFiles.map((f, i) => {
+      const name = f.name.replace(/\.[^.]+$/, '');
+      const parts = name.split(' - ');
+      return {
+        id: i,
+        file: f,
+        url: URL.createObjectURL(f),
+        title: parts.length > 1 ? parts.slice(1).join(' - ').trim() : name,
+        artist: parts.length > 1 ? parts[0].trim() : 'Artista desconhecido',
+        duration: 0,
+        durationStr: '—',
+      };
+    });
+
+    // Load durations async
+    tracks.forEach((t, i) =>
